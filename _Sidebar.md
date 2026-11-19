@@ -45,4 +45,4 @@
 * [Глоссарий](Glossary-ru)
 
 ---
-`0.23.0-rc.2` · [Releases](https://github.com/ModernByte/orbitfm/releases)
+`0.23.0-rc.3` · [Releases](https://github.com/ModernByte/orbitfm/releases)
