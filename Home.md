@@ -1,139 +1,154 @@
-# OrbitFM — wiki
+# OrbitFM — user guide
 
-**Для кого эта wiki.** Для тех, кто собирается слушать интернет-радио через
-3D-глобус: пользователей Linux (основная цель), macOS и Windows, а также
-владельцев niri, Hyprland и Noctalia, которым нужно понять, как OrbitFM
-встраивается в рабочий стол.
+**English** · [Русский](Home-ru)
 
-**Что понадобится.** Установленный OrbitFM (см. [Установка](01-Установка)) и
-базовое умение открыть терминал. Всё остальное — по странице.
+**Who this guide is for.** People who want to listen to internet radio through a
+3D globe: Linux users (the primary target), macOS and Windows users, and owners
+of niri, Hyprland and Noctalia who want to know how OrbitFM fits into their
+desktop.
 
-## OrbitFM в пяти предложениях
+**What you need.** OrbitFM installed (see [Installation](Install)) and enough
+comfort with a terminal to run one command. Everything else is on these pages.
 
-OrbitFM — десктопный плеер интернет-радио, где каталог станций показан
-интерактивным 3D-глобусом: кликаете по стране — получаете список её станций из
-Radio Browser и слушаете, не покидая окно. Приложение написано на Rust
-(eframe/egui + wgpu), а звук играет через libmpv, поэтому потоки подхватываются
-вместе со всеми форматами, которые умеет mpv, и само переподключаются при
-обрыве. Это один процесс с одним окном в трёх компоновках — Focus (полный стол
-1100×800), Overlay (капсула 500×620) и Listening (строка 420×152), — плюс
-выпадающая панель Panel (400×640) для бар-виджета; переключаются они командой
-`orbitfm mode …` или кнопками в интерфейсе, а Panel открывается
-`orbitfm panel`; рамка и тень остаются только у Focus. Закрытие окна НЕ
-выключает приложение: воспроизведение, трей (SNI на Linux, строка меню на
-macOS), MPRIS и IPC продолжают работать, а `orbitfm quit` — единственный способ
-выйти по-настоящему. Интерфейс, трей и уведомления говорят на шестнадцати
-языках плюс режим «Системный», а громкость, тема, язык и анимации сохраняются в
-`~/.config/orbitfm/settings.json`.
+## OrbitFM in five sentences
 
-Для скриптов, плагинов оболочек и браузерной панели есть `orbitfm status --json`,
-поток `orbitfm events` и команды `playpause`, `next`, `previous`, `roulette`,
-`volume-up`, `volume-down`, `theme`, `settings`; таймер сна и перенос библиотеки —
-`orbitfm sleep` и `orbitfm library-export`/`library-import`; локальная статистика
-прослушивания — `orbitfm stats`, `stats --json` и `stats clear`. Внешний поток —
-интернет-радио вне каталога Radio Browser — импортируется командой
-`orbitfm play-url` (`.m3u`, `.pls`, прямая ссылка или страница с аудио); то же
-умеет кнопка «Play this page» в панели браузера.
+OrbitFM is a desktop internet-radio player whose station catalog is an
+interactive 3D globe: click a country, get its stations from Radio Browser, and
+listen without leaving the window. The app is written in Rust and plays audio
+through libmpv, so it handles every format mpv does and reconnects by itself when
+a stream drops. It is one process with one window in three layouts — Focus (the
+full 1100×800 desk), Overlay (a 500×620 capsule) and Listening (a 420×152 strip)
+— plus a drop-down Panel (400×640) for a bar widget; switch with
+`orbitfm mode …` or the on-screen buttons, and open Panel with `orbitfm panel`.
+Only Focus keeps a frame and shadow. Closing the window does NOT quit the app:
+playback, the tray icon (SNI on Linux, menu-bar item on macOS), MPRIS and IPC
+keep running, and `orbitfm quit` is the only real exit. The interface, tray and
+notifications speak sixteen languages plus a “System” mode, and volume, theme,
+language and animation settings live in `~/.config/orbitfm/settings.json`.
 
-## Карта wiki
+For scripts, shell plugins and the browser panel there is `orbitfm status --json`,
+the `orbitfm events` stream and the commands `playpause`, `next`, `previous`,
+`roulette`, `volume-up`, `volume-down`, `theme` and `settings`; the sleep timer
+and library transfer are `orbitfm sleep` and `orbitfm library-export` /
+`library-import`; local listening statistics are `orbitfm stats`, `stats --json`
+and `stats clear`. A stream outside the Radio Browser catalog is imported with
+`orbitfm play-url` (`.m3u`, `.pls`, a direct link or a page with audio); the
+browser panel’s “Play this page” button does the same.
 
-| Страница | О чём |
-|----------|-------|
-| [Установка](01-Установка) | AppImage / MSI / два DMG из Releases, проверка SHA256SUMS, права, desktop-файл, сборка из исходников и системные зависимости |
-| [macOS: Apple Silicon](Установка-macOS-Apple-Silicon) | DMG `arm64` для M1–M4: установка, Gatekeeper, `PATH`, проверка архитектуры, обновление и удаление |
-| [macOS: Intel](Установка-macOS-Intel) | DMG `x86_64` для Intel Mac: установка, Gatekeeper, `PATH`, проверка архитектуры, обновление и удаление |
-| [Первый запуск](02-Первый-запуск) | Мастер первого запуска, что открыть, где страна, где Play, избранное, подсказка, почему процесс остаётся после закрытия окна |
-| [Режимы окна](03-Режимы-окна) | Focus / Overlay / Listening / Panel: размеры, содержимое, переключение |
-| [Настройки и язык](04-Настройки-и-язык) | Модальное окно настроек: категории слева, тумблеры и списки справа — тема, акцент, визуализатор, язык, громкость, анимация, окно, статистика, интеграции, «О программе» |
-| [Управление и горячие клавиши](05-Управление-и-горячие-клавиши) | Мышь, клавиатура, медиа-клавиши, CLI, поток «страна → список → Play», импорт внешних потоков `play-url`, команды статистики `stats`/`stats clear` |
-| [Интеграции](06-Интеграции) | Общая страница: что можно подключить, страница «Настройки → Интеграции», установщик, обновление и удаление |
-| [Панели и виджеты](Интеграции-панели) | Виджет Noctalia, плагин Plasma 6, расширение GNOME, виджет Omarchy, модули Waybar, Polybar, i3blocks, swaybar, i3status-rust, XFCE, Cinnamon, MATE, LXQt |
-| [Браузер](Интеграции-браузер) | Панель OrbitFM в Chrome/Chromium и Firefox: поиск, избранное, история, «Play this page», офлайн, native host |
-| [Правила окон](Интеграции-правила-окон) | Готовые правила для niri и Hyprland: размеры капсул и панели, установка, проверка |
-| [Трей и MPRIS](07-Трей-и-MPRIS) | Постоянная иконка трея, сгруппированное меню с карточкой станции, `org.mpris.MediaPlayer2.OrbitFM`, поведение при закрытом окне |
-| [Варианты использования](08-Варианты-использования) | Десять реальных сценариев: фон-музыка, фокус-сессия, второй экран, языки, тишина, плохая сеть и офлайн |
-| [Неполадки](09-Неполадки) | Нет звука, tofu-квадраты, растянутая капсула, пустой поиск, пропавший трей, ошибки импорта потока, офлайн-снимок и `ECO`, битый `stats.json`, логи, сброс |
-| [Глоссарий](10-Глоссарий) | 60+ терминов проекта человеческим языком: Focus, scrim, SNI, onset, R-Tree, офлайн-снимок, `ECO`, CST-правка, статистика прослушивания |
+## Guide map
 
-![Focus-стол целиком](images/01-focus.png)
+| Page | What it covers |
+|------|----------------|
+| [Quick reference](Quick-reference) | One page: window sizes, every command, mouse and keyboard, file paths, default numbers |
+| [Installation](Install) | AppImage / MSI / two DMGs from Releases, checking SHA256SUMS, permissions, the desktop file, building from source and system dependencies |
+| [macOS: Apple Silicon](Install-macOS-Apple-Silicon) | The `arm64` DMG for any Apple Silicon Mac: install, Gatekeeper, `PATH`, architecture check, update and removal |
+| [macOS: Intel](Install-macOS-Intel) | The `x86_64` DMG for Intel Macs: install, Gatekeeper, `PATH`, architecture check, update and removal, render log |
+| [First launch](First-launch) | The first-run wizard, what to open, where the country is, where Play is, favorites, the hint, and why the process stays alive after closing the window |
+| [Window modes](Window-modes) | Focus / Overlay / Listening / Panel: sizes, contents, switching |
+| [Settings and language](Settings) | The Settings window: categories on the left, switches and lists on the right — theme, accent, visualizer, language, volume, animation, window, statistics, integrations, “About” |
+| [Controls and shortcuts](Controls) | Mouse, keyboard, media keys, the CLI, the country → list → Play flow, importing external streams with `play-url`, `stats` / `stats clear` |
+| [Integrations](Integrations) | The overview: what can be connected, the “Settings → Integrations” page, the installer, updates and removal |
+| [Panels and widgets](Panels) | The Noctalia widget, Plasma 6 plugin, GNOME extension, Omarchy widget, and modules for Waybar, Polybar, i3blocks, swaybar, i3status-rust, XFCE, Cinnamon, MATE and LXQt |
+| [Browser](Browser) | The OrbitFM panel in Chrome/Chromium and Firefox: search, favorites, history, “Play this page”, offline mode, the native host |
+| [Window rules](Window-rules) | Ready-made rules for niri and Hyprland: capsule and panel sizes, installation, verification |
+| [Tray and MPRIS](Tray-and-MPRIS) | The permanent tray icon, the grouped menu with a station card, `org.mpris.MediaPlayer2.OrbitFM`, and behavior while the window is closed |
+| [Use cases](Use-cases) | Ten real scenarios: background music, a focus session, a second screen, languages, silence, a bad network and offline |
+| [Troubleshooting](Troubleshooting) | No sound, tofu boxes, a stretched capsule, empty search, a missing tray icon, stream import errors, the offline snapshot and `ECO`, a broken `stats.json`, logs, reset |
+| [Security and privacy](Privacy) | Local IPC, untrusted station data, artwork policy, what is stored on disk and what leaves the machine |
+| [Glossary](Glossary) | 60+ project terms in plain language: Focus, scrim, SNI, onset, R-tree, offline snapshot, `ECO`, CST editing, listening statistics |
 
-![Мастер первого запуска: шаг «Язык и тема»](images/08-onboarding.png)
-*Первый запуск на чистом профиле: три шага, встроенные шрифты и выбор языка с темой.*
+![The full Focus desk](images/01-focus.png)
 
-![Настройки → Интеграции](images/09-integrations.png)
-*Категория «Интеграции»: автообнаружение панелей, окружений и браузеров, установка одной кнопкой.*
+![First-run wizard: the “Language and theme” step](images/08-onboarding.png)
+*First launch on a clean profile: three steps, bundled fonts, and a choice of language and theme.*
 
-## Версия, о которой идёт речь
+![Settings → Integrations](images/09-integrations.png)
+*The “Integrations” category: automatic detection of panels, environments and browsers, one-click installation.*
 
-Wiki описывает ветку `main` после **0.20.0-rc.5**. В этой сборке:
+## The version this guide describes
 
-- работают панели и виджеты для Noctalia, Plasma 6, GNOME Shell, Omarchy,
-  Waybar, Polybar, i3blocks, swaybar, i3status-rust, XFCE, Cinnamon, MATE и
-  LXQt — все ставятся из «Настройки → Интеграции» или командой
-  `orbitfm integration install <цель>`;
-- есть панель для Chrome/Chromium/Brave/Edge/Vivaldi и Firefox;
-- niri и Hyprland получают готовые правила окон одной кнопкой;
-- ручная ссылка станции задаётся командой `orbitfm alias`, статистика
-  прослушивания живёт локально, а таймер сна и перенос библиотеки работают из
-  CLI;
-- мастер первого запуска, встроенные шрифты, офлайн-снимок станций и
-  экономный аудиорежим входят в сборку;
-- Noctalia показывает виджет версии 1.1.0; приложения для Android пока нет.
+This guide describes the `main` branch after **0.23.0-rc.2**. In this build:
 
-Проверить свою сборку:
+- the map layer for a selected country loads up to 800 stations with
+  coordinates, nearby markers merge into clusters, and hovering opens a fan of
+  stations with an “all stations” card; the catalog order (rating / popularity /
+  trend / quality / name / random) is chosen in Settings and in the panel;
+- panels and widgets work for Noctalia, Plasma 6, GNOME Shell, Omarchy, Waybar,
+  Polybar, i3blocks, swaybar, i3status-rust, XFCE, Cinnamon, MATE and LXQt — all
+  installed from “Settings → Integrations” or with
+  `orbitfm integration install <target>`;
+- there is a panel for Chrome/Chromium/Brave/Edge/Vivaldi and Firefox;
+- niri and Hyprland get ready-made window rules with one click (they match the
+  pair of `app-id` + title, including the Settings and sleep-warning windows);
+- a station’s manual link is set with `orbitfm alias`, listening statistics stay
+  local, Settings opens as its own window, and the sleep timer gained an OS
+  sleep lock, an action on expiry, a fade-out and a warning window; library
+  transfer works from the CLI;
+- the first-run wizard, bundled fonts, the offline station snapshot and the
+  economy audio mode are part of the build;
+- macOS ships as separate DMGs for `x86_64` and `arm64`; the minimum is macOS
+  13.0, and what exactly has been verified on each architecture is described on
+  the [Apple Silicon](Install-macOS-Apple-Silicon) and
+  [Intel](Install-macOS-Intel) install pages;
+- Noctalia shows widget version 1.1.0; there is no Android app yet.
+
+Check your build:
 
 ```bash
 orbitfm --version
 ```
 
-Идентификаторы, которые встречаются в конфигурациях и логах:
+Identifiers you may see in configurations and logs:
 
-| Что | Значение |
-|-----|----------|
-| Бинарник / crate | `orbitfm` |
-| app-id окна | `org.modernbyte.OrbitFM` |
-| Плагин Noctalia | `modernbyte/orbitfm` |
-| MPRIS-имя | `org.mpris.MediaPlayer2.OrbitFM` |
-| IPC-сокет (Linux) | `$XDG_RUNTIME_DIR/orbitfm.sock` |
-| Native host и native-манифест | `org.modernbyte.orbitfm` |
-| ID расширения Chrome | `lfhmfgjblkebbalfdlbmnalghhjplfbg` |
-| ID расширения Firefox | `orbitfm@modernbyte` |
+| What | Value |
+|------|-------|
+| Binary / crate | `orbitfm` |
+| Window app-id | `org.modernbyte.OrbitFM` |
+| Noctalia plugin | `modernbyte/orbitfm` |
+| MPRIS name | `org.mpris.MediaPlayer2.OrbitFM` |
+| IPC socket (Linux) | `$XDG_RUNTIME_DIR/orbitfm.sock` |
+| Native host and native manifest | `org.modernbyte.orbitfm` |
+| Chrome extension ID | `lfhmfgjblkebbalfdlbmnalghhjplfbg` |
+| Firefox extension ID | `orbitfm@modernbyte` |
 
-## Откуда берутся данные
+## Where the data comes from
 
-Станции и их координаты приходят из открытого каталога [Radio Browser](https://www.radio-browser.info)
-(`https://all.api.radio-browser.info`, DNS-discovery зеркал и автоматический failover).
-Границы стран вшиты в приложение, поэтому глобус рисуется и без сети; список станций
-требует сети, но локальный офлайн-снимок до 500 станций страхует глобус и списки от
-пустого экрана. Избранное и история хранятся локально в `~/.local/share/orbitfm/library.json`,
-оформление — в `~/.config/orbitfm/settings.json`, минуты прослушивания — в
-`~/.local/share/orbitfm/stats.json`, снимок — в
-`~/.local/share/orbitfm/cache/stations-snapshot.json`. Никакой синхронизации с сервером
-и аккаунтов нет: всё, что вы видите, лежит у вас дома.
+Stations and their coordinates come from the open [Radio Browser](https://www.radio-browser.info)
+catalog (`https://all.api.radio-browser.info`, DNS discovery of mirrors and
+automatic failover). Country borders are built into the app, so the globe draws
+even without a network; the station list needs a network, but a local offline
+snapshot of up to 500 stations protects the globe and lists from an empty screen.
+Favorites and history are stored locally in `~/.local/share/orbitfm/library.json`,
+appearance in `~/.config/orbitfm/settings.json`, listening minutes in
+`~/.local/share/orbitfm/stats.json`, and the snapshot in
+`~/.local/share/orbitfm/cache/stations-snapshot.json`. There is no server
+synchronization and there are no accounts: everything you see stays on your
+machine.
 
-## Куда писать о проблемах
+## Reporting a problem
 
-- Дефекты: [issue-трекер](https://github.com/ModernByte/orbitfm/issues), шаблон
-  «Ошибка (Bug)» просит краткое описание, шаги воспроизведения, ожидаемое и фактическое
-  поведение, платформу, версию/коммит и логи. Логи пишет в stderr тот процесс, который
-  поднял GUI, поэтому их собирают так:
+- Bugs: the [issue tracker](https://github.com/ModernByte/orbitfm/issues); the
+  “Bug” template asks for a short description, steps to reproduce, expected and
+  actual behavior, platform, version/commit and logs. Logs are written to stderr
+  by the process that started the GUI, so collect them like this:
 
   ```bash
-  orbitfm quit                                    # завершить текущий процесс
-  RUST_LOG=debug orbitfm show 2> ~/orbitfm.log    # пересоздать окно с debug-логом
+  orbitfm quit                                    # stop the current process
+  RUST_LOG=debug orbitfm show 2> ~/orbitfm.log    # recreate the window with debug logging
   ```
 
-  Обычные клиентские вызовы (`orbitfm status`, `orbitfm volume 0.4`) логов приложения
-  не содержат — они только отправляют команду в сокет.
-  Подробности — в разделе «Логи» на странице [Неполадки](09-Неполадки).
-- Вопросы «как это сделать» — сначала [Варианты использования](08-Варианты-использования)
-  и [Глоссарий](10-Глоссарий): многие ограничения (например, что капсулу нельзя
-  растянуть, а режим не запоминается между запусками) описаны там простыми словами.
+  Ordinary client calls (`orbitfm status`, `orbitfm volume 0.4`) do not contain
+  application logs — they only send a command to the socket.
+  Details are in the “Logs” section of [Troubleshooting](Troubleshooting).
+- “How do I…” questions: start with [Use cases](Use-cases) and the
+  [Glossary](Glossary). Many limitations (for example, that the capsule cannot
+  be stretched and the mode is not remembered between launches) are described
+  there in plain words.
 
-## Чем эта wiki не является
+## What this guide is not
 
-Это не справочник разработчика и не обещание roadmap: здесь нет описаний функций
-вне дорожной карты (AUR/Flathub/Homebrew-пакетов, автозапуска, мобильных версий,
-синхронизации). Wiki рассказывает, как пользоваться уже собранным OrbitFM. Если
-поведение вашей сборки отличается — проверьте версию командой `orbitfm --version`
-и сообщите о расхождении в issue.
+It is not a developer reference and not a roadmap promise: it does not describe
+features outside the roadmap (AUR/Flathub/Homebrew packages, autostart, mobile
+versions, synchronization). The guide explains how to use the OrbitFM build you
+already have. If your build behaves differently, check the version with
+`orbitfm --version` and report the discrepancy in an issue.
